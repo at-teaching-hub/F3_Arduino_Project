@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中三級設計與科技科 創科習作：智能垃圾桶互動工作紙</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .topbar-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #334155; color: #f8fafc; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      position: sticky;
+      top: 52px;
+      z-index: 900;
+    }
+    .tab-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid transparent;
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-btn.knowledge-tab {
+      background: #ecfeff;
+      color: #0e7490;
+      border-color: #a5f3fc;
+    }
+    .tab-btn.knowledge-tab.active {
+      background: #0891b2;
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 20px auto 60px;
+      padding: 0 16px;
+    }
+
+    .stage-panel { display: none; }
+    .stage-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.25rem;
+      color: var(--primary);
+      border-left: 5px solid var(--primary);
+      padding-left: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    h3 {
+      margin: 12px 0 6px;
+      font-size: 1.02rem;
+      color: #0f172a;
+    }
+    .badge {
+      font-size: 0.8rem;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    /* Top Full-Width Hero Photo Banner on Chapter 1 */
+    .top-hero-banner {
+      width: 100%;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #93c5fd;
+      background: #0f172a;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      position: relative;
+    }
+    .top-hero-banner img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      object-position: center 30%;
+      display: block;
+    }
+    .top-hero-overlay {
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      color: #ffffff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .mission-visual-fallback {
+      display: none;
+      width: 100%;
+      padding: 36px 16px;
+      background: #f8fafc;
+      color: #475569;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    /* Prominent Situation & Design Brief Section Below Top Photo */
+    .mission-callout-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.06);
+    }
+    .situation-highlight {
+      background: #ffffff;
+      border-left: 6px solid #dc2626;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 5px rgba(220, 38, 38, 0.06);
+    }
+    .situation-highlight .tag-label {
+      display: inline-block;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .situation-highlight p {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .brief-highlight {
+      background: #ffffff;
+      border-left: 6px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      box-shadow: 0 2px 5px rgba(29, 78, 216, 0.06);
+    }
+    .brief-highlight .tag-label {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .brief-highlight p {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.65;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .pain-point-em {
+      color: #dc2626;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: #fca5a5;
+      text-underline-offset: 3px;
+    }
+    .goal-em {
+      color: #1d4ed8;
+      font-weight: 800;
+      background: #eff6ff;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Compact Hardware Spec Bar */
+    .hw-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hw-spec-pill {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1e40af;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    .hw-spec-pill strong { color: #1e3a8a; }
+    .hw-spec-pill code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    /* Step cards for beginners */
+    .step-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #0284c7;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .step-num {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; color: #334155; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    /* Print-only text mirror */
+    .print-mirror { display: none; }
+
+    /* =====================================================================
+       LIVE INTERACTIVE RADIAL MIND MAP (Chapter 2)
+       ===================================================================== */
+    .radial-mm-container {
+      position: relative;
+      background: radial-gradient(circle at center, #ffffff 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .mm-canvas {
+      position: relative;
+      width: 1020px;
+      height: 600px;
+      margin: 0 auto;
+    }
+    .mm-lines-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .mm-hub-circle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      border: 5px solid #38bdf8;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.25);
+      z-index: 5;
+    }
+    .mm-hub-circle strong { font-size: 1.15rem; }
+    .mm-hub-circle span { font-size: 0.76rem; color: #bae6fd; margin-top: 2px; }
+
+    /* Live Floating Branch Cards on the Mind Map */
+    .mm-map-branch {
+      position: absolute;
+      width: 345px;
+      border-radius: 12px;
+      padding: 9px 12px;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+      z-index: 4;
+      font-size: 0.8rem;
+      line-height: 1.38;
+    }
+    .mm-map-branch-title {
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mm-twig-line {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 6px;
+      padding: 3px 7px;
+      margin-top: 3px;
+      color: #1e293b;
+      word-break: break-word;
+      white-space: pre-wrap;
+      max-height: 54px;
+      overflow: hidden;
+    }
+    .mm-twig-line.tall {
+      max-height: 82px;
+    }
+    .mm-twig-label {
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .mm-twig-empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* Positions for the 6 Radial Branches on 1020x600 Canvas */
+    .mm-pos-1 { left: 10px; top: 14px; border: 2.5px solid #f59e0b; background: #fffbeb; }
+    .mm-pos-1 .mm-map-branch-title { color: #92400e; }
+
+    .mm-pos-5 { left: 10px; top: 215px; border: 2.5px solid #10b981; background: #ecfdf5; }
+    .mm-pos-5 .mm-map-branch-title { color: #065f46; }
+
+    .mm-pos-6 { left: 10px; top: 410px; border: 2.5px dashed #64748b; background: #f8fafc; }
+    .mm-pos-6 .mm-map-branch-title { color: #334155; }
+
+    .mm-pos-2 { right: 10px; top: 14px; border: 2.5px solid #3b82f6; background: #eff6ff; }
+    .mm-pos-2 .mm-map-branch-title { color: #1e40af; }
+
+    .mm-pos-3 { right: 10px; top: 215px; border: 2.5px solid #ec4899; background: #fdf2f8; }
+    .mm-pos-3 .mm-map-branch-title { color: #9d174d; }
+
+    .mm-pos-4 { right: 10px; top: 410px; border: 2.5px solid #8b5cf6; background: #f5f3ff; }
+    .mm-pos-4 .mm-map-branch-title { color: #5b21b6; }
+
+    /* Input Grid Below the Mind Map (Screen-Only, Hidden in PDF) */
+    .mm-branch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .mm-node {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      transition: transform 0.15s ease;
+    }
+    .mm-node:focus-within { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
+    .mm-node.c1 { border-color: #f59e0b; background: #fffbeb; }
+    .mm-node.c2 { border-color: #3b82f6; background: #eff6ff; }
+    .mm-node.c3 { border-color: #ec4899; background: #fdf2f8; }
+    .mm-node.c4 { border-color: #10b981; background: #ecfdf5; }
+    .mm-node.c5 { border-color: #8b5cf6; background: #f5f3ff; }
+    .mm-sub-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mm-tag {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(0,0,0,0.12);
+      color: #334155;
+      font-weight: 600;
+    }
+    .mm-custom-branch {
+      border: 2px dashed #64748b;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    /* =====================================================================
+       IMAGE UPLOAD DROPZONE (Centered Image + Auto Clear Button + Hide Hint)
+       ===================================================================== */
+    .upload-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .upload-box:hover { border-color: var(--accent); background: #f0f9ff; }
+    .upload-box img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      margin: 0 auto;
+      display: none;
+      object-fit: contain;
+    }
+    .upload-box.has-img {
+      border-style: solid;
+      border-color: #cbd5e1;
+      background: #ffffff;
+      padding: 10px;
+    }
+    .upload-box.has-img img {
+      display: block;
+    }
+    .upload-box.has-img .upload-hint {
+      display: none !important;
+    }
+    .upload-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Clear Image Button (Top-Right of Upload Box when image is present) */
+    .clear-img-btn {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 10;
+      background: rgba(220, 38, 38, 0.92);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .clear-img-btn:hover {
+      background: #b91c1c;
+      transform: scale(1.04);
+    }
+    .upload-box.has-img .clear-img-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .upload-box.wokwi-final-box {
+      min-height: 220px;
+      background: #f0f9ff;
+      border-color: #0284c7;
+    }
+    .upload-box.wokwi-final-box.has-img {
+      background: #ffffff;
+    }
+    .upload-box.wokwi-final-box img {
+      max-height: 460px;
+      width: auto;
+      max-width: 100%;
+    }
+    .upload-box.portrait-sketch {
+      min-height: 420px;
+      background: #ffffff;
+    }
+    .upload-box.portrait-sketch img {
+      max-height: 620px;
+      width: auto;
+      max-width: 100%;
+    }
+
+    /* Resizable Scrollable Reference Code Block (Screen-only, never printed) */
+    .code-wrapper {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 36px 12px 12px;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.81rem;
+      line-height: 1.4;
+      margin: 6px 0 10px;
+      border: 1px solid #334155;
+    }
+    .code-scroll-area {
+      height: 140px;
+      min-height: 90px;
+      max-height: 550px;
+      resize: vertical;
+      overflow-y: auto;
+      overflow-x: auto;
+      padding-right: 6px;
+      border-bottom: 1px dashed #334155;
+    }
+    .code-scroll-area::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .code-scroll-area::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    .code-actions {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      left: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .code-scroll-badge {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    .copy-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--accent); }
+
+    /* Interactive Calculator */
+    .calc-panel {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .calc-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .metric-box {
+      background: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #e0f2fe;
+    }
+    .metric-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+
+    /* Animation & Enlarged Wokwi Simulator iframes */
+    .anim-frame {
+      width: 100%;
+      height: 600px;
+      border: 2px solid #0284c7;
+      border-radius: 12px;
+      background: #0f172a;
+      display: block;
+    }
+    .sim-frame-xl {
+      width: 100%;
+      height: 760px;
+      min-height: 450px;
+      resize: vertical;
+      border: 2px solid #0284c7;
+      border-radius: 12px;
+      background: #fff;
+      display: block;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 2000;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    /* =====================================================================
+       CONTINUOUS SEAMLESS PORTFOLIO PDF TEMPLATE (@media print)
+       No half-empty pages, natural card flow, centered images, clean breaks
+       ===================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 10mm 11mm 11mm 11mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, sans-serif !important;
+        font-size: 9.2pt !important;
+        line-height: 1.38 !important;
+        color: #1e293b !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Strictly hide screen controls, clear buttons, Mind Map input boxes, reference code blocks, and live iframes */
+      .topbar, .nav-tabs, .no-print, .clear-img-btn, .mm-branch-grid, .code-wrapper, .code-actions, .sim-container, .anim-wrapper, .upload-hint, .mm-sub-tags, .print-page-footer {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Designer Portfolio Cover Banner on Page 1 */
+      .print-header {
+        display: block !important;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        padding: 10px 16px !important;
+        margin-bottom: 10px !important;
+        border-bottom: 3.5px solid #38bdf8 !important;
+        break-inside: avoid !important;
+      }
+      .print-header-tag {
+        display: inline-block !important;
+        background: rgba(56, 189, 248, 0.22) !important;
+        border: 1px solid #7dd3fc !important;
+        color: #e0f2fe !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        letter-spacing: 1px !important;
+        padding: 1px 7px !important;
+        border-radius: 999px !important;
+        margin-bottom: 2px !important;
+      }
+      .print-header h1 {
+        font-size: 14.5pt !important;
+        font-weight: 800 !important;
+        margin: 1px 0 !important;
+        color: #ffffff !important;
+      }
+      .print-header p {
+        font-size: 8.5pt !important;
+        margin: 1px 0 0 !important;
+        color: #bae6fd !important;
+      }
+      .print-meta-bar {
+        display: flex !important;
+        justify-content: space-between !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        border-radius: 5px !important;
+        padding: 4px 10px !important;
+        margin-top: 6px !important;
+        font-size: 8pt !important;
+        color: #f8fafc !important;
+      }
+
+      /* Natural Continuous Flow: Eliminates Half-Empty Pages */
+      .stage-panel {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+        margin-bottom: 0 !important;
+      }
+
+      #stage-2 {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      #stage-7 {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      #stage-8 {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      #stage-9 {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+
+      .print-page-break {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+
+      .card {
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-top: 3.5px solid #1e40af !important;
+        border-radius: 8px !important;
+        padding: 10px 13px !important;
+        margin-bottom: 11px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* Chapter 1 Full-Width Top Photo Banner + Situation/Brief Below in PDF */
+      .top-hero-banner {
+        margin-bottom: 8px !important;
+        border-radius: 8px !important;
+        border-width: 1.5px !important;
+      }
+      .top-hero-banner img {
+        width: 100% !important;
+        max-height: 175px !important;
+        object-fit: cover !important;
+        object-position: center 30% !important;
+      }
+      .top-hero-overlay {
+        padding: 5px 12px !important;
+        font-size: 8pt !important;
+      }
+      .mission-callout-box {
+        padding: 8px 11px !important;
+        margin-bottom: 8px !important;
+        border-radius: 8px !important;
+        border-width: 1.5px !important;
+      }
+      .situation-highlight {
+        padding: 6px 9px !important;
+        margin-bottom: 6px !important;
+        border-left-width: 4px !important;
+      }
+      .brief-highlight {
+        padding: 6px 9px !important;
+        border-left-width: 4px !important;
+      }
+      .situation-highlight .tag-label,
+      .brief-highlight .tag-label {
+        font-size: 7.2pt !important;
+        padding: 1px 6px !important;
+        margin-bottom: 2px !important;
+      }
+      .situation-highlight p,
+      .brief-highlight p {
+        font-size: 8.8pt !important;
+        line-height: 1.32 !important;
+      }
+
+      h2 {
+        font-size: 10.8pt !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        background: #f1f5f9 !important;
+        border-left: 5px solid #0284c7 !important;
+        border-radius: 0 6px 6px 0 !important;
+        padding: 4px 10px !important;
+        margin: 0 0 8px !important;
+        line-height: 1.25 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      h3 {
+        font-size: 9.2pt !important;
+        font-weight: 700 !important;
+        color: #1e3a8a !important;
+        border-bottom: 1px dashed #cbd5e1 !important;
+        padding-bottom: 2px !important;
+        margin: 7px 0 4px !important;
+        line-height: 1.22 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      p, li {
+        font-size: 8.5pt !important;
+        margin: 2px 0 4px !important;
+        line-height: 1.32 !important;
+      }
+      .badge {
+        font-size: 7.5pt !important;
+        padding: 2px 8px !important;
+        background: #1e40af !important;
+        color: #ffffff !important;
+        border-radius: 999px !important;
+      }
+      .info-box {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-left: 4px solid #0ea5e9 !important;
+        border-radius: 6px !important;
+        padding: 7px 10px !important;
+        margin-bottom: 8px !important;
+        font-size: 8.3pt !important;
+        line-height: 1.3 !important;
+      }
+
+      .hw-spec-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+      }
+      .hw-spec-pill {
+        padding: 6px 9px !important;
+        font-size: 8pt !important;
+        line-height: 1.28 !important;
+      }
+
+      .grid-2 { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+      .grid-3 { grid-template-columns: 1fr 1fr 1fr !important; gap: 8px !important; }
+      .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr !important; gap: 6px !important; }
+
+      /* Chapter 2 PDF: Only Show Enlarged Mind Map */
+      .radial-mm-container {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #f8fafc !important;
+        border: 1.5px solid #93c5fd !important;
+        border-radius: 10px !important;
+        padding: 6px !important;
+        margin-bottom: 0 !important;
+        overflow: hidden !important;
+      }
+      .mm-canvas {
+        width: 1020px !important;
+        height: 600px !important;
+        zoom: 0.70 !important;
+      }
+      .mm-twig-line {
+        max-height: none !important;
+      }
+
+      table {
+        margin: 5px 0 !important;
+        font-size: 8.2pt !important;
+        border-radius: 6px !important;
+        overflow: hidden !important;
+      }
+      th {
+        background: #1e3a8a !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        padding: 4px 6px !important;
+        border: 1px solid #1e3a8a !important;
+      }
+      td {
+        padding: 4px 6px !important;
+        border: 1px solid #cbd5e1 !important;
+        line-height: 1.25 !important;
+      }
+      tr:nth-child(even) td {
+        background: #f8fafc !important;
+      }
+
+      label {
+        font-size: 8pt !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+        margin-bottom: 2px !important;
+        line-height: 1.2 !important;
+      }
+      input[type="text"], input[type="number"], input[type="date"], input[type="url"], select {
+        padding: 2px 5px !important;
+        font-size: 8.3pt !important;
+        font-weight: 600 !important;
+        color: #0f172a !important;
+        height: auto !important;
+        border: none !important;
+        border-bottom: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+      }
+      textarea {
+        display: none !important;
+      }
+      .print-mirror {
+        display: block !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 3px solid #64748b !important;
+        border-radius: 4px !important;
+        padding: 5px 8px !important;
+        min-height: 24px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 8.3pt !important;
+        line-height: 1.3 !important;
+      }
+
+      /* Centered Photo Gallery Frames in PDF */
+      .upload-box {
+        padding: 6px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        background: #ffffff !important;
+        min-height: 40px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+      .upload-box img {
+        max-height: 130px !important;
+        border-radius: 4px !important;
+        margin: 0 auto !important;
+      }
+
+      /* Chapter 7 Wokwi Final Simulation Full-Width Centered Snapshot in PDF */
+      #stage-7 .upload-box.wokwi-final-box {
+        min-height: 155mm !important;
+        height: 162mm !important;
+        background: #ffffff !important;
+        border: 1.5px solid #0284c7 !important;
+      }
+      #stage-7 .upload-box.wokwi-final-box img {
+        max-height: 156mm !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+      }
+
+      /* Chapter 8 Full-Page Vertical Stacked Design Sketches (Each Sketch Gets 1 Dedicated Page) */
+      #stage-8 .sketch-page-card {
+        min-height: 256mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+      #stage-8 .upload-box.portrait-sketch-1 {
+        flex: 1 1 auto !important;
+        min-height: 178mm !important;
+        max-height: 186mm !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+        border: 1.5px solid #94a3b8 !important;
+      }
+      #stage-8 .upload-box.portrait-sketch-1 img {
+        max-height: 180mm !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+      }
+      #stage-8 .upload-box.portrait-sketch-2 {
+        flex: 1 1 auto !important;
+        min-height: 228mm !important;
+        max-height: 236mm !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+        border: 1.5px solid #94a3b8 !important;
+      }
+      #stage-8 .upload-box.portrait-sketch-2 img {
+        max-height: 230mm !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+      }
+
+      .step-card { padding: 7px !important; border-top-width: 3px !important; }
+      .calc-panel { padding: 8px !important; margin: 6px 0 !important; }
+      .metric-box { padding: 5px !important; }
+      .metric-val { font-size: 9.8pt !important; }
+    }
+    .print-header, .print-page-footer { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <div class="topbar no-print">
+    <div class="topbar-title">
+      <span>🤖 中三級 D&T 創科習作：智能垃圾桶</span>
+      <span id="save-status" style="font-size:0.75rem; color:#94a3b8; font-weight:400;">● IndexedDB 大容量儲存已啟用</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-light" onclick="openHelpModal()">📖 跨裝置協作指南</button>
+      <button class="btn btn-primary" onclick="exportProgress()">💾 匯出進度檔 (.json)</button>
+      <button class="btn btn-warning" onclick="triggerImport('merge')">🧩 合併組員檔案</button>
+      <button class="btn btn-light" onclick="triggerImport('overwrite')">📂 讀取覆蓋</button>
+      <button class="btn btn-success" onclick="generatePDFReport()">📄 匯出 PDF 設計報告</button>
+    </div>
+  </div>
+  <input type="file" id="json-file-input" accept=".json" style="display:none" />
+
+  <!-- Stage Navigation (10 Chapters) -->
+  <div class="nav-tabs no-print">
+    <button class="tab-btn active" onclick="switchStage(1)">1. 設計任務與小組成立</button>
+    <button class="tab-btn" onclick="switchStage(2)">2. 腦圖思考 (Mind Map)</button>
+    <button class="tab-btn" onclick="switchStage(3)">3. 市場產品比較</button>
+    <button class="tab-btn" onclick="switchStage(4)">4. 解決方案與流程</button>
+    <button class="tab-btn knowledge-tab" onclick="switchStage(5)">💡 5. 知識加油站：超聲波原理</button>
+    <button class="tab-btn knowledge-tab" onclick="switchStage(6)">🚀 6. 自學挑戰站：LED 與蜂鳴器</button>
+    <button class="tab-btn" onclick="switchStage(7)">7. Arduino 與 Wokwi 模擬</button>
+    <button class="tab-btn" onclick="switchStage(8)">8. 設計構思圖與預算</button>
+    <button class="tab-btn" onclick="switchStage(9)">9. 實體製作與成品</button>
+    <button class="tab-btn" onclick="switchStage(10)">10. 個人反思與誠信報告</button>
+  </div>
+
+  <div class="container">
+    <!-- Designer Portfolio Cover Header (Visible only in PDF/Print) -->
+    <div class="print-header">
+      <div class="print-header-tag">DESIGN &amp; TECHNOLOGY • STEM INNOVATION PORTFOLIO</div>
+      <h1>中三級設計與科技科 創科習作設計報告</h1>
+      <p>專題設計題目：非接觸式智能自動開蓋垃圾桶 (Arduino 自動化控制系統)</p>
+      <div class="print-meta-bar">
+        <span><strong>班別：</strong><span id="pm-class">—</span></span>
+        <span><strong>組別：</strong><span id="pm-group">—</span></span>
+        <span><strong>組長：</strong><span id="pm-leader">—</span></span>
+        <span><strong>完成日期：</strong><span id="pm-date">—</span></span>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 1: TOP FULL-WIDTH PHOTO BANNER + SITUATION/BRIEF BELOW ==================== -->
+    <div id="stage-1" class="stage-panel active">
+      <div class="stage-content-wrap">
+        <div class="card" style="border-top: 5px solid var(--primary);">
+          
+          <!-- 1. Top Full-Width Hero Photo (STUDENT.JPEG) -->
+          <div class="top-hero-banner">
+            <img src="STUDENT.JPEG" alt="設計與科技室三人創科小組討論情景" onerror="this.style.display='none'; document.getElementById('student-img-fallback').style.display='block';" />
+            <div id="student-img-fallback" class="mission-visual-fallback">
+              📷 請將 <strong>STUDENT.JPEG</strong> 放在與本 HTML 檔案相同的資料夾中，即可在此頂部顯示全寬主題橫幅相片
+            </div>
+            <div class="top-hero-overlay">
+              <span>🤖 中三級設計與科技科 創科專題習作：智能自動開蓋垃圾桶</span>
+              <span style="background:rgba(255,255,255,0.18); padding:2px 10px; border-radius:999px; font-size:0.82rem;">三人一組協作任務</span>
+            </div>
+          </div>
+
+          <!-- 2. Below Top Photo: Prominent Situation & Design Brief -->
+          <div class="mission-callout-box">
+            <div class="situation-highlight">
+              <span class="tag-label">🚨 設計處境 (Situation) — 校園痛點觀察</span>
+              <p>
+                現時學校主要使用腳踏式垃圾桶，使用者需用腳掌施力令蓋打開。但因<span class="pain-point-em">施力過大，經常導致腳踏與連桿結構受損</span>；同學需<span class="pain-point-em">用手接觸垃圾桶開蓋，嚴重影響衛生</span>。
+              </p>
+            </div>
+            <div class="brief-highlight">
+              <span class="tag-label">🎯 設計概要 (Design Brief) — 我們的解難任務</span>
+              <p>
+                為了解決垃圾桶蓋經常損毀及衛生問題，請成立創科設計小組，為學校設計及製造一套<span class="goal-em">非接觸式、自動開蓋</span>的智能垃圾桶！
+              </p>
+            </div>
+          </div>
+
+          <!-- 3. Below Mission Box: Class, Group & Member Registration -->
+          <h2>第一章：小組成立與成員分工登記 <span class="badge">必須填寫</span></h2>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label>班別 (Class)</label>
+              <input type="text" data-bind="class_name" placeholder="例如：F.3A" />
+            </div>
+            <div>
+              <label>組別編號 (Group No.)</label>
+              <input type="text" data-bind="group_no" placeholder="例如：第 3 組" />
+            </div>
+            <div>
+              <label>習作完成日期</label>
+              <input type="date" data-bind="submit_date" />
+            </div>
+          </div>
+
+          <h3>👥 小組成員名單與角色分工表</h3>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">組員角色</th>
+                <th style="width:18%;">班號</th>
+                <th style="width:28%;">學生姓名</th>
+                <th>主要負責工作（建議分工）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>組長</strong></td>
+                <td><input type="text" data-bind="leader_no" placeholder="班號" /></td>
+                <td><input type="text" data-bind="leader_name" placeholder="組長姓名" /></td>
+                <td><input type="text" data-bind="leader_task" placeholder="例如：統籌進度、腦圖分析、合併報告" /></td>
+              </tr>
+              <tr>
+                <td><strong>組員一</strong></td>
+                <td><input type="text" data-bind="m1_no" placeholder="班號" /></td>
+                <td><input type="text" data-bind="m1_name" placeholder="組員一姓名" /></td>
+                <td><input type="text" data-bind="m1_task" placeholder="例如：Arduino 模擬接駁、編程測試" /></td>
+              </tr>
+              <tr>
+                <td><strong>組員二</strong></td>
+                <td><input type="text" data-bind="m2_no" placeholder="班號" /></td>
+                <td><input type="text" data-bind="m2_name" placeholder="組員二姓名" /></td>
+                <td><input type="text" data-bind="m2_task" placeholder="例如：繪畫設計構思圖、外殼結構製作" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 2: LIVE SYNCED MIND MAP (PDF PRINTS MIND MAP ONLY) ==================== -->
+    <div id="stage-2" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card">
+          <h2>第二章：設計考慮點 — 互動思維導圖 (Mind Map) <span class="badge">10 分 • 匯出 PDF 僅顯示腦圖</span></h2>
+          <p class="no-print" style="font-size:0.92rem; color:var(--muted);">
+            <strong>自主學習引導：</strong>請在下方各分支方格填寫你們的思考重點，內容會<strong>即時顯示於上方的放射狀 Mind Map 分支上</strong>；匯出 PDF 報告時，本頁將只印出完整的 Mind Map 結構圖，不會顯示下方輸入框。
+          </p>
+
+          <!-- Live-Synced Radial Mind Map (Only this Mind Map prints in PDF) -->
+          <div class="radial-mm-container">
+            <div class="mm-canvas">
+              <svg class="mm-lines-svg" viewBox="0 0 1020 600" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 432 285 C 390 250, 380 95, 355 95" fill="none" stroke="#f59e0b" stroke-width="4.5" />
+                <path d="M 432 300 C 395 300, 380 295, 355 295" fill="none" stroke="#10b981" stroke-width="4.5" />
+                <path d="M 432 315 C 390 350, 380 495, 355 495" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="8,5" />
+                <path d="M 588 285 C 630 250, 640 95, 665 95" fill="none" stroke="#3b82f6" stroke-width="4.5" />
+                <path d="M 588 300 C 625 300, 640 295, 665 295" fill="none" stroke="#ec4899" stroke-width="4.5" />
+                <path d="M 588 315 C 630 350, 640 495, 665 495" fill="none" stroke="#8b5cf6" stroke-width="4.5" />
+              </svg>
+
+              <div class="mm-hub-circle">
+                <strong>智能垃圾桶</strong>
+                <span>核心設計主題</span>
+              </div>
+
+              <div class="mm-map-branch mm-pos-1">
+                <div class="mm-map-branch-title">① 你使用的控制系統？</div>
+                <div class="mm-twig-line"><span class="mm-twig-label">↳ 控制板：</span><span id="mm_view_board" class="mm-twig-empty">（請於下方填寫）</span></div>
+                <div class="mm-twig-line"><span class="mm-twig-label">↳ 感應/輸出：</span><span id="mm_view_sensor" class="mm-twig-empty">（請於下方填寫）</span></div>
+                <div class="mm-twig-line"><span class="mm-twig-label">↳ 期望效果：</span><span id="mm_view_effect" class="mm-twig-empty">（請於下方填寫）</span></div>
+              </div>
+
+              <div class="mm-map-branch mm-pos-5">
+                <div class="mm-map-branch-title">⑤ 使用的安全考慮？</div>
+                <div class="mm-twig-line tall"><span class="mm-twig-label">↳ 防夾傷與絕緣對策：</span><br><span id="mm_view_safety" class="mm-twig-empty">（請於下方填寫）</span></div>
+              </div>
+
+              <div class="mm-map-branch mm-pos-6">
+                <div class="mm-map-branch-title">⑥ <span id="mm_view_custom_title">自主延伸思考分支</span></div>
+                <div class="mm-twig-line tall"><span class="mm-twig-label">↳ 延伸考慮重點：</span><br><span id="mm_view_custom_desc" class="mm-twig-empty">（可於下方自由補充）</span></div>
+              </div>
+
+              <div class="mm-map-branch mm-pos-2">
+                <div class="mm-map-branch-title">② 研發成本（$30 發展資金）？</div>
+                <div class="mm-twig-line tall"><span class="mm-twig-label">↳ 資金分配與環保物料：</span><br><span id="mm_view_cost" class="mm-twig-empty">（請於下方填寫）</span></div>
+              </div>
+
+              <div class="mm-map-branch mm-pos-3">
+                <div class="mm-map-branch-title">③ 產品與人的關係（人機工學）？</div>
+                <div class="mm-twig-line tall"><span class="mm-twig-label">↳ 課室場景與防誤觸：</span><br><span id="mm_view_human" class="mm-twig-empty">（請於下方填寫）</span></div>
+              </div>
+
+              <div class="mm-map-branch mm-pos-4">
+                <div class="mm-map-branch-title">④ 市場上有相似產品嗎？</div>
+                <div class="mm-twig-line tall"><span class="mm-twig-label">↳ 現有產品功能與借鏡：</span><br><span id="mm_view_market" class="mm-twig-empty">（請於下方填寫）</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Boxes Below Mind Map (Screen-Only, Automatically Hidden in PDF) -->
+          <div class="mm-branch-grid no-print">
+            <div class="mm-node c1">
+              <h3>分支 ①：你使用的控制系統？</h3>
+              <div class="mm-sub-tags">
+                <span class="mm-tag">↳ 細枝 1.1 控制板</span>
+                <span class="mm-tag">↳ 細枝 1.2 感應與執行器</span>
+                <span class="mm-tag">↳ 細枝 1.3 期望運作效果</span>
+              </div>
+              <label>控制板與感應器／輸出裝置：</label>
+              <input type="text" data-bind="mm_board" placeholder="控制板：例如 Arduino UNO" style="margin-bottom:4px;" />
+              <input type="text" data-bind="mm_sensor" placeholder="感應器與輸出：例如 HC-SR04 超聲波 + 伺服馬達" style="margin-bottom:4px;" />
+              <label>期望達到的效果：</label>
+              <textarea data-bind="mm_effect" placeholder="寫下你們對系統反應速度、開蓋角度及自動關蓋時間的期望..."></textarea>
+            </div>
+
+            <div class="mm-node c2">
+              <h3>分支 ②：研發成本？</h3>
+              <div class="mm-sub-tags">
+                <span class="mm-tag">↳ 細枝 2.1 $30 發展資金分配</span>
+                <span class="mm-tag">↳ 細枝 2.2 免費／環保物料</span>
+              </div>
+              <p style="font-size:0.84rem; color:#1e40af; margin:0 0 4px;">除了老師提供的電子物料外，每組有約 <strong>$30</strong> 發展資金。</p>
+              <textarea data-bind="mm_cost" placeholder="思考：如何善用環保材料降低成本？$30 資金最值得購買哪些關鍵物料？"></textarea>
+            </div>
+
+            <div class="mm-node c3">
+              <h3>分支 ③：產品與人的關係？</h3>
+              <div class="mm-sub-tags">
+                <span class="mm-tag">↳ 細枝 3.1 使用場景（課室）</span>
+                <span class="mm-tag">↳ 細枝 3.2 為何需要智能垃圾桶</span>
+                <span class="mm-tag">↳ 細枝 3.3 人機互動與防誤觸</span>
+              </div>
+              <textarea data-bind="mm_human" placeholder="思考：課室環境有甚麼限制？感應距離應設多少才不會在同學經過時誤開？"></textarea>
+            </div>
+
+            <div class="mm-node c4">
+              <h3>分支 ⑤：使用的安全考慮？</h3>
+              <div class="mm-sub-tags">
+                <span class="mm-tag">↳ 細枝 5.1 機械開關防夾傷</span>
+                <span class="mm-tag">↳ 細枝 5.2 電源與電線絕緣保護</span>
+              </div>
+              <textarea data-bind="mm_safety" placeholder="思考：桶蓋開合力度會否夾傷手？外殼銳角及電池盒如何做好安全防護？"></textarea>
+            </div>
+
+            <div class="mm-node c5">
+              <h3>分支 ④：市場上有相似產品嗎？</h3>
+              <div class="mm-sub-tags">
+                <span class="mm-tag">↳ 細枝 4.1 現有產品功能</span>
+                <span class="mm-tag">↳ 細枝 4.2 優點與改良空間</span>
+              </div>
+              <textarea data-bind="mm_market" placeholder="思考：市場或網絡上的智能垃圾桶有甚麼功能或特點值得我們參考？"></textarea>
+            </div>
+
+            <div class="mm-custom-branch">
+              <h3>➕ 自主延伸分支 ⑥（自由思考點）</h3>
+              <div class="mm-sub-tags">
+                <span class="mm-tag">↳ 例如：外觀美學 / 環保分類 / 耐用度</span>
+              </div>
+              <input type="text" data-bind="mm_custom_title" placeholder="自訂分支主題（例如：外觀與美學設計）" style="margin-bottom:4px;" />
+              <textarea data-bind="mm_custom_desc" placeholder="寫下你們小組自主延伸思考的設計考慮點..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 3: MARKET RESEARCH ==================== -->
+    <div id="stage-3" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card">
+          <h2>第三章：資料搜集 — 市面上常見的垃圾桶比較 <span class="badge">10 分</span></h2>
+          <p class="no-print" style="font-size:0.9rem; color:var(--muted);">請搜尋市面上兩款不同開蓋方式的垃圾桶，上傳相片並比較哪一款較適合在課室使用：</p>
+          
+          <div class="grid-2">
+            <div>
+              <label>第 1 款垃圾桶相片 (1分)</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_market_1')">
+                <span class="upload-hint">📷 點擊上傳或拖放第 1 款垃圾桶圖片</span>
+                <img id="preview_img_market_1" alt="第1款垃圾桶" />
+              </div>
+              <input type="text" data-bind="market_1_name" placeholder="款式名稱（例如：傳統腳踏式垃圾桶）" style="margin-top:6px;" />
+            </div>
+
+            <div>
+              <label>第 2 款垃圾桶相片 (1分)</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_market_2')">
+                <span class="upload-hint">📷 點擊上傳或拖放第 2 款垃圾桶圖片</span>
+                <img id="preview_img_market_2" alt="第2款垃圾桶" />
+              </div>
+              <input type="text" data-bind="market_2_name" placeholder="款式名稱（例如：紅外線/超聲波感應垃圾桶）" style="margin-top:6px;" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label>結論與利弊分析 (8分)：我們認為第 
+              <select data-bind="market_choice" style="width:auto; display:inline-block; padding:3px 6px;">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+              </select> 
+              款垃圾桶較適合在課室內使用，原因如下：
+            </label>
+            <div class="grid-2" style="margin-top:6px;">
+              <div>
+                <label>比較理由 (1) — 衛生與耐用度：</label>
+                <textarea data-bind="market_reason_1" placeholder="比較兩款在免接觸衛生程度、機械結構損耗率方面的差異..."></textarea>
+              </div>
+              <div>
+                <label>比較理由 (2) — 課室環境適應性與成本：</label>
+                <textarea data-bind="market_reason_2" placeholder="比較兩款在體積、電力需求、維修及操作便利性方面的優劣..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 4: SOLUTION & FLOW ==================== -->
+    <div id="stage-4" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card" style="border-top: 5px solid var(--primary);">
+          <h2>第四章：(5) 解決方案 — 設計目標、操作流程與設備選型 <span class="badge">25 分</span></h2>
+          
+          <h3>A. 你們的設計目標是甚麼？ (10分)</h3>
+          <p class="no-print" style="font-size:0.88rem; color:var(--muted); margin-top:0;">提示：針對第一章的設計處境，清楚交代「為何要設計此產品」以及「預期達到的效果」。</p>
+          <textarea data-bind="design_goal" style="min-height:110px;" placeholder="清楚說明為何要進行此設計（解決甚麼痛點），以及預期成品能達到的功能、衛生與耐用效果..."></textarea>
+
+          <h3>B. 它的操作流程如何？為何要這樣設計？ (10分)</h3>
+          <p class="no-print" style="font-size:0.88rem; color:var(--muted); margin-top:0;">請以電腦控制系統的「輸入 (Input) → 處理 (Process) → 輸出 (Output)」邏輯描述系統運作步驟：</p>
+          <div class="grid-3">
+            <div class="info-box" style="margin:0;">
+              <label>1. 如何觸發系統 (Input)</label>
+              <textarea data-bind="flow_input" placeholder="例如：當使用者的手部伸入超聲波感應器前方 150mm 範圍內..."></textarea>
+            </div>
+            <div class="info-box" style="margin:0;">
+              <label>2. 系統如何判斷處理 (Process)</label>
+              <textarea data-bind="flow_process" placeholder="例如：Arduino 計算超聲波來回時間換算距離，判斷 distance < 150mm 是否成立..."></textarea>
+            </div>
+            <div class="info-box" style="margin:0;">
+              <label>3. 觸發後又如何 (Output)</label>
+              <textarea data-bind="flow_output" placeholder="例如：伺服馬達轉動 90 度打開桶蓋（同時亮燈/蜂鳴），維持 2 秒後自動關蓋復位..."></textarea>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <label>為何要這樣設計？（解釋流程參數背後的思考原因）：</label>
+            <textarea data-bind="flow_why" placeholder="例如：設定 150mm 感應距離可避免走廊經過的同學誤觸；維持開蓋 2 秒讓同學有充裕時間丟入垃圾而不會被蓋夾到..."></textarea>
+          </div>
+
+          <h3>C. 我們會使用的設備 <span class="badge">5 分</span></h3>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; margin:8px 0;">
+            <label style="font-weight:400;"><input type="checkbox" data-bind="dev_uno" checked /> Arduino UNO 微電腦控制板</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="dev_hcsr04" checked /> HC-SR04 超聲波感應器（輸入）</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="dev_servo" checked /> 伺服馬達 Servo Motor（輸出）</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="dev_led" /> 發光二極管 LED（自學挑戰輸出）</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="dev_buzzer" /> 蜂鳴器 Buzzer（自學挑戰輸出）</label>
+          </div>
+          <label>其他自選輸入／輸出裝置（如無可留空）：</label>
+          <input type="text" data-bind="dev_other" placeholder="填寫其他零件名稱及用途..." />
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 5: KNOWLEDGE STATION (USE_OF_Ultrasonic.html) ==================== -->
+    <div id="stage-5" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card" style="border-top: 5px solid #0891b2;">
+          <h2>💡 第五章：知識加油站 — 超聲波測距原理與計算方法 <span class="badge" style="background:#ecfeff; color:#0e7490;">初學者必讀</span></h2>
+          
+          <div class="info-box" style="background:#f0f9ff; border-left-color:#0284c7;">
+            <strong>👋 初學者導讀：垃圾桶沒有眼睛，它如何知道你的手伸過來？</strong><br>
+            在正式動手接駁電路與寫程式之前，我們需要先認識智能垃圾桶的「眼睛」——<strong>HC-SR04 超聲波感應器</strong>。它就像夜晚飛行的<strong>蝙蝠</strong>一樣，向四周發出人耳聽不到的高頻聲波，並計算聲波「撞到手掌再反彈回來」所需的時間，從而精準算出手掌與垃圾桶之間的距離！
+          </div>
+
+          <h3>一、 超聲波測距四步曲（初學者圖解）</h3>
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <div class="step-card">
+              <span class="step-num">步驟 1：發射聲波</span>
+              <p style="margin:4px 0 0; font-size:0.9rem;">Arduino 透過 <code>Trig</code> 腳發出 10 微秒（µs）訊號，感應器隨即發射出 <strong>40 kHz</strong> 超聲波（人耳最高只能聽到約 20 kHz，所以我們完全聽不到）。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">步驟 2：遇物反彈</span>
+              <p style="margin:4px 0 0; font-size:0.9rem;">超聲波在空氣中以約 <strong>340 米/秒</strong>（即 <code>0.34 mm/µs</code>）的速度向前傳播，遇到手掌等障礙物後立即反彈。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">步驟 3：接收計時</span>
+              <p style="margin:4px 0 0; font-size:0.9rem;">感應器的接收端（R）收到回波，<code>Echo</code> 腳輸出高電平，Arduino 利用 <code>pulseIn()</code> 函數量度聲波<strong>「去程＋回程」</strong>的總微秒數。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">步驟 4：除以 2 算距離</span>
+              <p style="margin:4px 0 0; font-size:0.9rem;">因為聲波走了<strong>一去一回兩段路</strong>，所以必須將總時間<strong>除以 2</strong>，再乘以聲速，就能得出單程距離！</p>
+            </div>
+          </div>
+
+          <div class="anim-wrapper" style="margin: 18px 0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <h3 style="margin:0; color:#0e7490;">🎬 互動粵語語音講解動畫：超聲波感應器的運作原理及計算距離方法</h3>
+              <span style="font-size:0.82rem; color:var(--muted);">🔊 請開啟裝置聲音，點擊下方綠色播放鍵觀看講解（檔案：<code>USE_OF_Ultrasonic.html</code>）</span>
+            </div>
+            <iframe id="ultrasonic-anim-frame" class="anim-frame" src="USE_OF_Ultrasonic.html" title="超聲波感應器的運作原理及計算距離方法動畫"></iframe>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🔬 互動距離換算計算機與單位配對實驗</h2>
+          <p class="no-print" style="font-size:0.92rem;">在編寫 Arduino 程式時，最常見的錯誤是<strong>「距離換算公式的單位」與「觸發上限 LIMIT 的單位」不一致</strong>。請試著拖動下方滑桿，觀察不同公式計算出來的數字差異：</p>
+
+          <div class="calc-panel">
+            <label class="no-print">🎚️ <strong>拖動滑桿模擬 <code>pulseIn(ECHO_PIN, HIGH)</code> 回傳的來回總微秒數 (time)：</strong></label>
+            <input class="no-print" type="range" id="sim-time-slider" min="100" max="3000" step="20" value="880" oninput="updateUltrasonicCalc()" style="width:100%; margin:8px 0;" />
+            <div class="calc-readout">
+              <div class="metric-box">
+                <div style="font-size:0.8rem; color:var(--muted);">來回總時間 (time)</div>
+                <div class="metric-val" id="calc-time">880 µs</div>
+              </div>
+              <div class="metric-box">
+                <div style="font-size:0.8rem; color:var(--muted);">毫米公式 [time × 0.34 ÷ 2]</div>
+                <div class="metric-val" id="calc-mm">149.6 mm</div>
+              </div>
+              <div class="metric-box">
+                <div style="font-size:0.8rem; color:var(--muted);">公分公式 [time × 0.034 ÷ 2]</div>
+                <div class="metric-val" id="calc-cm">15.0 cm</div>
+              </div>
+              <div class="metric-box">
+                <div style="font-size:0.8rem; color:var(--muted);">若 LIMIT = 150 (mm)</div>
+                <div class="metric-val" id="calc-status" style="color:var(--success);">開蓋 (90°)</div>
+              </div>
+            </div>
+            <div style="margin-top:8px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #bae6fd; font-size:0.88rem;">
+              <strong>📌 單位配對黃金法則：</strong><br>
+              • 若程式設定 <code>const int LIMIT = 150;</code>（代表 150 <strong>mm</strong>），計算距離必須用 <code>distance = time * 0.34 / 2;</code>。<br>
+              • 若程式設定 <code>const int LIMIT = 15;</code>（代表 15 <strong>cm</strong>），計算距離必須用 <code>distance = time * 0.034 / 2;</code>。
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>✍️ <strong>小測驗（概念鞏固）：</strong>假設 <code>pulseIn()</code> 量度到的來回總時間 <code>time = 1000 µs</code>，而程式設定 <code>LIMIT = 10</code>（單位：cm）。請問單程距離是多少 cm？此時垃圾桶蓋會打開還是關閉？為甚麼？</label>
+            <textarea data-bind="knowledge_quiz_ans" placeholder="請寫出計算過程（1000 × 0.034 ÷ 2 = ?）及判斷結果..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 6: SELF-LEARNING CHALLENGE STATION (LED_AND_BUZZER.HTML) ==================== -->
+    <div id="stage-6" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card" style="border-top: 5px solid #0284c7;">
+          <h2>🚀 第六章：自學挑戰站 — 在智能垃圾桶加入 LED 與蜂鳴器 <span class="badge" style="background:#ecfeff; color:#0e7490;">進階互動升級</span></h2>
+
+          <div class="info-box" style="background:#f0f9ff; border-left-color:#0284c7;">
+            <strong>💡 為什麼要為智能垃圾桶加入「聲光回饋」？</strong><br>
+            在課室或光線較暗的環境中，單靠桶蓋轉動未必能即時讓所有使用者（包括視障或聽障人士）察覺系統已感應成功。透過加入 <strong>LED 狀態指示燈（視覺提示）</strong> 與 <strong>有源蜂鳴器 Buzzer（聽覺提示）</strong>，即可升級為「聲光同步」的無障礙智能垃圾桶！
+          </div>
+
+          <h3>一、 硬體接線與極性識別方法（初學者必讀）</h3>
+          <div class="grid-2" style="margin-bottom: 14px;">
+            <div class="step-card" style="border-top-color:#10b981;">
+              <span class="step-num" style="background:#10b981;">視覺輸出：LED 狀態指示燈</span>
+              <ul style="margin:6px 0 0; padding-left:18px; font-size:0.9rem;">
+                <li><strong>正極（長腳）：</strong>連接至 Arduino <code>Digital Pin 10</code>。</li>
+                <li><strong>負極（短腳）：</strong>必須串聯一顆 <strong><code>220Ω</code> 限流電阻</strong> 後接至 <code>GND</code>（避免電流過大燒毀 LED）。</li>
+                <li><strong>控制邏輯：</strong>偵測到手部開蓋時輸出 <code>digitalWrite(LED_PIN, HIGH)</code>（亮燈）；關蓋時輸出 <code>LOW</code>（熄燈）。</li>
+              </ul>
+            </div>
+
+            <div class="step-card" style="border-top-color:#f59e0b;">
+              <span class="step-num" style="background:#f59e0b;">聽覺輸出：有源蜂鳴器 (Active Buzzer)</span>
+              <ul style="margin:6px 0 0; padding-left:18px; font-size:0.9rem;">
+                <li><strong>正極（長腳／標有 <code>+</code> 號）：</strong>連接至 Arduino <code>Digital Pin 13</code>。</li>
+                <li><strong>負極（短腳）：</strong>直接連接至 <code>GND</code>。</li>
+                <li><strong>控制邏輯：</strong>開蓋瞬間 <code>digitalWrite(BUZZ_PIN, HIGH)</code> 響 <strong><code>300ms</code>（0.3 秒）</strong>隨即設為 <code>LOW</code> 靜音，做到清脆提示而不刺耳。</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>二、 程式整合邏輯（將聲光指令寫入 <code>if</code> 開蓋條件內）</h3>
+          <div class="info-box" style="background:#fffbeb; border-left-color:#f59e0b;">
+            <strong>⚙️ 關鍵程式結構：</strong>切勿將亮燈或響聲放在 <code>if</code> 判斷之外，否則蜂鳴器會不停長響！應在 <code>if (distance &gt; 0 &amp;&amp; distance &lt; LIMIT)</code> 成立時：<br>
+            1. <code>myservo.write(90);</code>（伺服馬達轉至 90° 打開桶蓋）<br>
+            2. <code>digitalWrite(LED_PIN, HIGH);</code>（點亮 LED 指示燈）<br>
+            3. <code>digitalWrite(BUZZ_PIN, HIGH); delay(300); digitalWrite(BUZZ_PIN, LOW);</code>（蜂鳴器響 0.3 秒提示）<br>
+            4. <code>delay(1700);</code>（繼續維持開蓋與亮燈 1.7 秒，合計 2 秒後在 <code>else</code> 中關蓋並熄燈）。
+          </div>
+
+          <div class="anim-wrapper" style="margin: 18px 0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <h3 style="margin:0; color:#0e7490;">🎬 自學挑戰互動教學：LED 與蜂鳴器接駁及編程原理</h3>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.82rem; color:var(--muted);">檔案：<code>LED_AND_BUZZER.HTML</code></span>
+                <a href="LED_AND_BUZZER.HTML" target="_blank" class="btn btn-outline" style="font-size:0.8rem; padding:4px 10px;">↗️ 在新分頁全螢幕開啟教學</a>
+              </div>
+            </div>
+            <iframe id="led-buzzer-frame" class="anim-frame" src="LED_AND_BUZZER.HTML" title="在垃圾桶加入LED及蜂鳴器自學教學"></iframe>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>✍️ <strong>自學挑戰筆記（選填）：</strong>寫下你們小組打算在智能垃圾桶加入的 LED 顏色、蜂鳴器提示時機或擺放位置構思：</label>
+            <textarea data-bind="challenge_station_notes" placeholder="例如：我們打算將綠色 LED 安裝在垃圾桶蓋前方邊緣，當感應到手部時亮燈並響 0.3 秒提示音..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 7: COMPACT SPECS, RESIZABLE SCROLL EXAMPLES, WOKWI ONE-CLICK CAPTURE ==================== -->
+    <div id="stage-7" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card">
+          <h2>第七章：Arduino 接線規格與 Wokwi 模擬測試 <span class="badge">最終模擬全景納入 PDF</span></h2>
+          
+          <div class="hw-spec-grid">
+            <div class="hw-spec-pill">
+              <strong>📡 HC-SR04 超聲波感應器接線規格：</strong><br>
+              <code>VCC</code> → <code>5V</code> ｜ <code>TRIG</code> → <code>D7</code> ｜ <code>ECHO</code> → <code>D5</code> ｜ <code>GND</code> → <code>GND</code>
+            </div>
+            <div class="hw-spec-pill" style="border-left-color: #0284c7;">
+              <strong>⚙️ Servo Motor 伺服馬達接線規格：</strong><br>
+              <code>紅線(+)</code> → <code>5V</code> ｜ <code>棕/黑線(-)</code> → <code>GND</code> ｜ <code>橙/黃線(訊號)</code> → <code>D9 (PWM~)</code>
+            </div>
+          </div>
+
+          <div class="no-print">
+            <h3>1️⃣ 模範參考程式碼（可拖拉右下角拉大視窗或上下滾動，不會印入 PDF）</h3>
+            <div class="code-wrapper">
+              <div class="code-actions">
+                <span class="code-scroll-badge">↕️ 可上下滾動，或拖拉視窗右下角拉大檢視空間</span>
+                <div>
+                  <button class="copy-btn" onclick="copyCode('base-code')">📋 複製基礎程式</button>
+                  <button class="copy-btn" style="background:#0284c7;" onclick="downloadIno('base-code', 'Smart_Trash_Bin_Base.ino')">⬇️ .ino</button>
+                </div>
+              </div>
+              <div class="code-scroll-area">
+                <pre id="base-code" style="margin:0;">#include &lt;Servo.h&gt; // 引用伺服馬達程式庫
+
+const int TRIG_PIN = 7;   // 超聲波觸發引腳接 Pin 7
+const int ECHO_PIN = 5;   // 超聲波接收引腳接 Pin 5
+const int SERVO_PIN = 9;  // 伺服馬達訊號引腳接 Pin 9
+const int LIMIT = 150;    // 觸發距離上限：150 mm (即 15 cm)
+
+Servo myservo;
+
+void setup() {
+  Serial.begin(9600);           // 啟動序列埠監視器
+  pinMode(TRIG_PIN, OUTPUT);    // 設定 TRIG 為輸出
+  pinMode(ECHO_PIN, INPUT);     // 設定 ECHO 為輸入
+  myservo.attach(SERVO_PIN);    // 連接伺服馬達至 Pin 9
+  myservo.write(0);             // 初始狀態：桶蓋關閉 (0度)
+}
+
+void loop() {
+  // 1. 發出 10 微秒超聲波脈衝
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  // 2. 讀取回波時間並換算距離 (單位: mm)
+  long time = pulseIn(ECHO_PIN, HIGH);
+  int distance = time * 0.34 / 2;
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" mm");
+
+  // 3. 判斷距離並控制桶蓋開關
+  if (distance &gt; 0 &amp;&amp; distance &lt; LIMIT) {
+    myservo.write(90);          // 偵測到物體：打開桶蓋 (90度)
+    delay(2000);                // 保持開啟 2 秒方便丟垃圾
+  } else {
+    myservo.write(0);           // 沒有物體：關閉桶蓋 (0度)
+  }
+  delay(200);
+}</pre>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="info-box" style="margin:0; padding:10px 12px; background:#fffbeb; border-left-color:#f59e0b;">
+                <h3 style="margin-top:0;">💡 挑戰 1 模範程式：有源蜂鳴器提示音 (10分)</h3>
+                <p style="font-size:0.83rem; margin:0 0 4px;">正極接 <code>Pin 13</code>，負極接 <code>GND</code>（開蓋響 0.3 秒提示）：</p>
+                <div class="code-wrapper" style="font-size:0.76rem; margin:4px 0;">
+                  <div class="code-actions">
+                    <span class="code-scroll-badge">↕️ 可滾動／右下角拉大</span>
+                    <button class="copy-btn" onclick="copyCode('code-c1')">複製範例</button>
+                  </div>
+                  <div class="code-scroll-area" style="height:105px;">
+                    <pre id="code-c1" style="margin:0;">#include &lt;Servo.h&gt;
+const int TRIG_PIN = 7, ECHO_PIN = 5, SERVO_PIN = 9, BUZZ_PIN = 13;
+const int LIMIT = 150;
+Servo myservo;
+
+void setup() {
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(BUZZ_PIN, OUTPUT);
+  myservo.attach(SERVO_PIN);
+  myservo.write(0);
+}
+
+void loop() {
+  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  int distance = pulseIn(ECHO_PIN, HIGH) * 0.34 / 2;
+  if (distance &gt; 0 &amp;&amp; distance &lt; LIMIT) {
+    myservo.write(90);
+    digitalWrite(BUZZ_PIN, HIGH); delay(300);
+    digitalWrite(BUZZ_PIN, LOW);  delay(1700);
+  } else {
+    myservo.write(0);
+    digitalWrite(BUZZ_PIN, LOW);
+  }
+  delay(200);
+}</pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-box" style="margin:0; padding:10px 12px; background:#ecfdf5; border-left-color:#10b981;">
+                <h3 style="margin-top:0;">💡 挑戰 2 模範程式：LED 狀態指示燈 (10分)</h3>
+                <p style="font-size:0.83rem; margin:0 0 4px;">正極接 <code>Pin 10</code>，負極串聯 <code>220Ω</code> 電阻接 <code>GND</code>：</p>
+                <div class="code-wrapper" style="font-size:0.76rem; margin:4px 0;">
+                  <div class="code-actions">
+                    <span class="code-scroll-badge">↕️ 可滾動／右下角拉大</span>
+                    <button class="copy-btn" onclick="copyCode('code-c2')">複製範例</button>
+                  </div>
+                  <div class="code-scroll-area" style="height:105px;">
+                    <pre id="code-c2" style="margin:0;">#include &lt;Servo.h&gt;
+const int TRIG_PIN = 7, ECHO_PIN = 5, SERVO_PIN = 9, LED_PIN = 10;
+const int LIMIT = 150;
+Servo myservo;
+
+void setup() {
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+  myservo.attach(SERVO_PIN);
+  myservo.write(0);
+}
+
+void loop() {
+  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  int distance = pulseIn(ECHO_PIN, HIGH) * 0.34 / 2;
+  if (distance &gt; 0 &amp;&amp; distance &lt; LIMIT) {
+    myservo.write(90);
+    digitalWrite(LED_PIN, HIGH);
+    delay(2000);
+  } else {
+    myservo.write(0);
+    digitalWrite(LED_PIN, LOW);
+  }
+  delay(200);
+}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-container" style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <h3 style="margin:0; color:#0e7490;">2️⃣ 線上 Arduino 互動模擬器 (Wokwi 免費免註冊沙盒)</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary" style="font-size:0.82rem; padding:5px 12px;" onclick="captureWokwiDirectly()">📸 一鍵擷取模擬器畫面（免手動存檔上傳）</button>
+                <a href="https://wokwi.com/projects/new/arduino-uno" target="_blank" class="btn btn-outline" style="font-size:0.8rem; padding:4px 10px;">↗️ 新分頁開啟 Wokwi</a>
+              </div>
+            </div>
+            <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+              <strong>✅ 免費免登入提示：</strong>無需註冊戶口或付費（切勿點擊模擬器內的 Save 按鈕），直接在左側貼上並修訂程式，右側點擊 <code>+</code> 新增元件接線並按綠色 <strong>Play (▶)</strong> 模擬。測試成功後，點擊上方藍色<strong>「📸 一鍵擷取模擬器畫面」</strong>即可自動填入報告區！
+            </p>
+            <iframe id="wokwi-iframe" class="sim-frame-xl" src="https://wokwi.com/projects/new/arduino-uno" title="Arduino Online Simulator" loading="lazy"></iframe>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+              <label style="margin:0;">📸 Wokwi 最終程式及模擬運作全景影像（將完整顯示於 PDF 報告內）：</label>
+              <button class="btn btn-primary" style="font-size:0.78rem; padding:4px 10px;" onclick="captureWokwiDirectly()">🔄 重新擷取模擬器畫面</button>
+            </div>
+            <label class="print-only" style="display:none;">📸 Wokwi 最終程式及模擬運作全景影像：</label>
+            <div class="upload-box wokwi-final-box" onclick="triggerImageUpload('img_sim_base')">
+              <span class="upload-hint">✨ 點擊上方「📸 一鍵擷取模擬器畫面」自動採集影像（iPad 或不支援自動擷取的裝置亦可點擊此處手動選取圖片）</span>
+              <img id="preview_img_sim_base" alt="Wokwi最終程式與模擬影像" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>自學大挑戰功能說明（簡述你們在最終模擬中加入的蜂鳴器／LED 或參數改良）：</label>
+            <textarea data-bind="challenge_1_desc" style="min-height:60px;" placeholder="例如：我們將觸發距離設為 150mm，並加入 Pin 13 蜂鳴器提示音與 Pin 10 綠色 LED 開蓋指示燈..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 8: VERTICAL STACKED PORTRAIT SKETCHES (EACH FULL PAGE) & BUDGET ==================== -->
+    <div id="stage-8" class="stage-panel">
+      <div class="stage-content-wrap">
+        <!-- Page A: Portrait Sketch 1 Full Page + Explanation -->
+        <div class="card sketch-page-card">
+          <div>
+            <h2>第八章：設計構思圖 (1) — 整體外觀與尺寸圖（直身全頁） <span class="badge">10 分</span></h2>
+            <div class="info-box no-print" style="margin-bottom:8px;">
+              請用白紙徒手繪製<strong>直身設計草圖</strong>並拍照上傳。<strong>兩張草圖必須包含：</strong>① 機械連桿結構與開蓋幅度 ② 整體尺寸 ③ 材料運用 ④ 外觀設計 ⑤ 電路與電池擺放位置 ⑥ 感應器安裝角度與安全考慮。
+            </div>
+            <label>設計構思圖 (1) — 整體外觀與尺寸圖（直身） (5分)</label>
+            <div class="upload-box portrait-sketch portrait-sketch-1" onclick="triggerImageUpload('img_sketch_1')">
+              <span class="upload-hint">📷 點擊上傳第 1 張直身手繪構思圖（佔用整頁展示）</span>
+              <img id="preview_img_sketch_1" alt="直身構思圖1" />
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label>設計構思詳細文字解說（含整體尺寸、材料運用、連桿原理及安全考慮） (8分+2分)：</label>
+            <textarea data-bind="sketch_explanation" style="min-height:95px;" placeholder="請逐點解說：1. 伺服馬達如何透過連桿帶動桶蓋？ 2. 垃圾桶長闊高尺寸是多少？ 3. 外殼選用甚麼材料？ 4. 如何保護電子零件免受垃圾污染？"></textarea>
+          </div>
+        </div>
+
+        <!-- Page B: Portrait Sketch 2 Full Dedicated Page -->
+        <div class="card sketch-page-card print-page-break">
+          <h2>第八章：設計構思圖 (2) — 內部機械連桿與電路配置圖（直身全頁） <span class="badge">10 分</span></h2>
+          <label>設計構思圖 (2) — 內部機械連桿、感應器角度與電路配置圖（直身） (5分)</label>
+          <div class="upload-box portrait-sketch portrait-sketch-2" onclick="triggerImageUpload('img_sketch_2')">
+            <span class="upload-hint">📷 點擊上傳第 2 張直身手繪構思圖（匯出 PDF 時將獨立佔用一整頁 A4 空間）</span>
+            <img id="preview_img_sketch_2" alt="直身構思圖2" />
+          </div>
+        </div>
+
+        <!-- Page C: Budget & Receipt on Dedicated Page -->
+        <div class="card print-page-break">
+          <h2>(4A) 財政預算與支出單據記錄 <span class="badge">5 分（上限 $30）</span></h2>
+          <p class="no-print" style="font-size:0.9rem; color:var(--muted);">每組有 <strong>$30</strong> 研發資金。購物前請先填寫預算，購買後必須填寫實際支出並上傳清晰單據照片（須顯示日期、數量、單價及公司印章）。</p>
+
+          <div class="grid-2">
+            <div>
+              <h3>1. 財政預算表 (2分)</h3>
+              <table id="budget-table">
+                <thead>
+                  <tr>
+                    <th>預計購置物品名稱</th>
+                    <th style="width:16%;">數量</th>
+                    <th style="width:22%;">單價 ($)</th>
+                    <th style="width:22%;">總價 ($)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><input type="text" data-bind="b_item_1" placeholder="例如：熱熔膠棒" /></td>
+                    <td><input type="number" min="0" data-bind="b_qty_1" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="b_price_1" oninput="calcFinances()" /></td>
+                    <td class="b-row-total">$0.0</td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" data-bind="b_item_2" /></td>
+                    <td><input type="number" min="0" data-bind="b_qty_2" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="b_price_2" oninput="calcFinances()" /></td>
+                    <td class="b-row-total">$0.0</td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" data-bind="b_item_3" /></td>
+                    <td><input type="number" min="0" data-bind="b_qty_3" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="b_price_3" oninput="calcFinances()" /></td>
+                    <td class="b-row-total">$0.0</td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" data-bind="b_item_4" /></td>
+                    <td><input type="number" min="0" data-bind="b_qty_4" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="b_price_4" oninput="calcFinances()" /></td>
+                    <td class="b-row-total">$0.0</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="3" style="text-align:right;">預算總額（上限 $30）：</th>
+                    <th id="budget-grand-total">$0.0</th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div>
+              <h3>2. 實際支出記錄表 (2分)</h3>
+              <table id="expense-table">
+                <thead>
+                  <tr>
+                    <th style="width:24%;">日期</th>
+                    <th>物品內容</th>
+                    <th style="width:14%;">數量</th>
+                    <th style="width:18%;">單價</th>
+                    <th style="width:18%;">總價</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><input type="date" data-bind="e_date_1" /></td>
+                    <td><input type="text" data-bind="e_item_1" /></td>
+                    <td><input type="number" min="0" data-bind="e_qty_1" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="e_price_1" oninput="calcFinances()" /></td>
+                    <td class="e-row-total">$0.0</td>
+                  </tr>
+                  <tr>
+                    <td><input type="date" data-bind="e_date_2" /></td>
+                    <td><input type="text" data-bind="e_item_2" /></td>
+                    <td><input type="number" min="0" data-bind="e_qty_2" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="e_price_2" oninput="calcFinances()" /></td>
+                    <td class="e-row-total">$0.0</td>
+                  </tr>
+                  <tr>
+                    <td><input type="date" data-bind="e_date_3" /></td>
+                    <td><input type="text" data-bind="e_item_3" /></td>
+                    <td><input type="number" min="0" data-bind="e_qty_3" oninput="calcFinances()" /></td>
+                    <td><input type="number" min="0" step="0.1" data-bind="e_price_3" oninput="calcFinances()" /></td>
+                    <td class="e-row-total">$0.0</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="4" style="text-align:right;">實際支出總額：</th>
+                    <th id="expense-grand-total">$0.0</th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <h3>3. 正式收據拍照上傳 (1分)</h3>
+          <div class="upload-box" onclick="triggerImageUpload('img_receipt')">
+            <span class="upload-hint">📷 點擊拍攝或上傳購物收據正本相片</span>
+            <img id="preview_img_receipt" alt="購物單據" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 9: MAKING LOG ==================== -->
+    <div id="stage-9" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card">
+          <h2>第九章：實踐製作過程記錄 <span class="badge">工程日誌</span></h2>
+          <p class="no-print" style="font-size:0.9rem; color:var(--muted);">請使用購置物料、紙板、塑膠或木材製作立體原型，並拍攝 4 個關鍵製作階段的照片及記錄工作內容：</p>
+
+          <div class="grid-2">
+            <div class="info-box" style="margin:0;">
+              <label>製作階段 (1) 相片：</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_make_1')">
+                <span class="upload-hint">📷 上傳階段 1 製作相片</span>
+                <img id="preview_img_make_1" alt="製作1" />
+              </div>
+              <div style="margin-top:4px;">
+                <label>日期：</label>
+                <input type="date" data-bind="make_date_1" />
+                <label style="margin-top:4px;">工作內容：</label>
+                <input type="text" data-bind="make_desc_1" placeholder="例如：量度尺寸及切割外殼紙板..." />
+              </div>
+            </div>
+
+            <div class="info-box" style="margin:0;">
+              <label>製作階段 (2) 相片：</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_make_2')">
+                <span class="upload-hint">📷 上傳階段 2 製作相片</span>
+                <img id="preview_img_make_2" alt="製作2" />
+              </div>
+              <div style="margin-top:4px;">
+                <label>日期：</label>
+                <input type="date" data-bind="make_date_2" />
+                <label style="margin-top:4px;">工作內容：</label>
+                <input type="text" data-bind="make_desc_2" placeholder="例如：安裝伺服馬達與桶蓋連桿機構..." />
+              </div>
+            </div>
+
+            <div class="info-box" style="margin:0;">
+              <label>製作階段 (3) 相片：</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_make_3')">
+                <span class="upload-hint">📷 上傳階段 3 製作相片</span>
+                <img id="preview_img_make_3" alt="製作3" />
+              </div>
+              <div style="margin-top:4px;">
+                <label>日期：</label>
+                <input type="date" data-bind="make_date_3" />
+                <label style="margin-top:4px;">工作內容：</label>
+                <input type="text" data-bind="make_desc_3" placeholder="例如：接駁 Arduino 電路並測試感應距離..." />
+              </div>
+            </div>
+
+            <div class="info-box" style="margin:0;">
+              <label>製作階段 (4) 相片：</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_make_4')">
+                <span class="upload-hint">📷 上傳階段 4 製作相片</span>
+                <img id="preview_img_make_4" alt="製作4" />
+              </div>
+              <div style="margin-top:4px;">
+                <label>日期：</label>
+                <input type="date" data-bind="make_date_4" />
+                <label style="margin-top:4px;">工作內容：</label>
+                <input type="text" data-bind="make_desc_4" placeholder="例如：外觀美化、電線整理及整體安全測試..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>最終完成作品展示與演示影片</h2>
+          <div class="grid-2">
+            <div>
+              <label>完成作品正面／整體外觀照：</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_final_1')">
+                <span class="upload-hint">📷 點擊上傳最終完成品相片</span>
+                <img id="preview_img_final_1" alt="完成作品" />
+              </div>
+            </div>
+            <div>
+              <label>內部結構／開蓋運作特寫照：</label>
+              <div class="upload-box" onclick="triggerImageUpload('img_final_2')">
+                <span class="upload-hint">📷 點擊上傳運作特寫相片</span>
+                <img id="preview_img_final_2" alt="運作特寫" />
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label>🎬 30 秒作品介紹影片雲端連結（請將影片上傳至 MS Teams / Google Drive / OneDrive 並貼上連結）：</label>
+            <input type="url" data-bind="video_url" placeholder="https://..." />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CHAPTER 10: REFLECTION & INTEGRITY ==================== -->
+    <div id="stage-10" class="stage-panel">
+      <div class="stage-content-wrap">
+        <div class="card">
+          <h2>第十章：我的反思及檢討 <span class="badge">每位組員 10 分</span></h2>
+          <p class="no-print" style="font-size:0.9rem; color:var(--muted);">反思方向：設計與製作過程遇到的困難及解決方法、工具運用、AI 輔助學習體驗、隊員合作及時間分配等。</p>
+          
+          <div class="grid-3">
+            <div>
+              <label>組長反思：</label>
+              <textarea data-bind="reflect_leader" style="min-height:130px;" placeholder="組長請填寫個人學習反思..."></textarea>
+            </div>
+            <div>
+              <label>組員一反思：</label>
+              <textarea data-bind="reflect_m1" style="min-height:130px;" placeholder="組員一請填寫個人學習反思..."></textarea>
+            </div>
+            <div>
+              <label>組員二反思：</label>
+              <textarea data-bind="reflect_m2" style="min-height:130px;" placeholder="組員二請填寫個人學習反思..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>學術誠信報告 <span class="badge" style="background:#fee2e2; color:#991b1b;">必須完成，否則扣 10 分</span></h2>
+          <p style="font-size:0.92rem;">我們在學習及完成這份習作的過程中，有沒有使用人工智能（AI）的輔助？如有，請勾選以下曾使用的項目並加以說明：</p>
+          
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:6px; margin:6px 0;">
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_none" /> <strong>沒有使用</strong>任何人工智能（AI）輔助</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_idea" /> 使用 AI 工具／模型，提供設計意念</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_text" /> 使用 AI 工具／模型，提供文字說明</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_image" /> 使用 AI 工具／模型，提供圖像參考</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_code" /> 使用 AI 工具／模型，提供程式碼</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_debug" /> 使用 AI 工具／模型，修訂及除錯程式</label>
+            <label style="font-weight:400;"><input type="checkbox" data-bind="ai_other" /> 使用 AI 工具／模型，提供其他協助</label>
+          </div>
+
+          <label>AI 使用具體說明（例如使用了哪款 AI 工具、如何查證及修改 AI 提供的內容）：</label>
+          <textarea data-bind="ai_explanation" placeholder="如曾使用 AI，請在此簡述使用過程與你們的獨立思考改良..."></textarea>
+        </div>
+
+        <div class="card">
+          <h2>老師評分欄（由任教老師填寫）</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:50%;">原型設計評核準則 (1 - 5 分)</th>
+                <th style="width:50%;">工作態度評核準則 (1 - 5 分)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  ☐ 富創意 &nbsp;&nbsp; ☐ 有考慮美學<br>
+                  ☐ 成品能有效操作 &nbsp;&nbsp; ☐ 配合人的使用需要<br>
+                  ☐ 能展示設計者的目標 &nbsp;&nbsp; ☐ 選用合適的材料製作<br>
+                  ☐ 與原有的構思相約
+                </td>
+                <td>
+                  ☐ 注意工場安全 &nbsp;&nbsp; ☐ 選用合適的工具<br>
+                  ☐ 組員之間分工清晰 &nbsp;&nbsp; ☐ 清潔工作枱的質素<br>
+                  ☐ 上課專注 &nbsp;&nbsp; ☐ 組員間的合作<br>
+                  ☐ 工作認真
+                </td>
+              </tr>
+              <tr>
+                <td><strong>原型設計得分：______ / 35</strong></td>
+                <td><strong>工作態度得分：______ / 35</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Image Input -->
+  <input type="file" id="image-file-input" accept="image/*" style="display:none" />
+
+  <!-- Collaboration Help Modal -->
+  <div id="help-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 style="margin-top:0;">🤝 小組跨裝置協作與合併指南（方案一）</h2>
+      <p>無論組員使用 <strong>iPad、Android 平板、Windows 電腦還是 Chromebook</strong>，都可以透過以下 3 個步驟輕鬆合併習作：</p>
+      <ol style="padding-left:20px; line-height:1.7;">
+        <li><strong>各自完成負責部分：</strong>每位組員在自己的裝置開啟此網頁填寫文字或上傳圖片（系統會自動壓縮圖片並儲存在本機瀏覽器 <code>IndexedDB</code> 大容量資料庫）。</li>
+        <li><strong>匯出組員進度檔：</strong>完成後點擊頂部藍色的<strong>「💾 匯出進度檔 (.json)」</strong>，檔案會儲存在裝置的「下載 / 檔案」資料夾中。</li>
+        <li><strong>透過學校雲端傳送並合併：</strong>
+          <ul>
+            <li>組員將 <code>.json</code> 檔案上載至小組的 <strong>MS Teams 聊天室</strong> 或 <strong>Google Drive 共用資料夾</strong>。</li>
+            <li>組長在自己的裝置下載組員的 <code>.json</code> 檔，點擊頂部橙色的<strong>「🧩 合併組員檔案」</strong>。</li>
+            <li>系統會<strong>自動保留組長原有的內容，並將組員填寫的空白欄位及圖片無縫補上</strong>！</li>
+          </ul>
+        </li>
+      </ol>
+      <p style="background:#fef3c7; padding:10px; border-radius:8px; font-size:0.88rem;">
+        ⚠️ <strong>最終呈交步驟：</strong>全部合併完成後，點擊頂部綠色的<strong>「📄 匯出 PDF 設計報告」</strong>，在列印視窗選擇「另存為 PDF」（建議勾選背景圖形），即可上載至 Google Classroom 或 MS Teams 呈交給老師！
+      </p>
+      <div style="text-align:right; margin-top:12px;">
+        <button class="btn btn-primary" onclick="closeHelpModal()">明白了</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">已儲存</div>
+
+  <script>
+    /* =====================================================================
+       INDEXEDDB LARGE-CAPACITY STORAGE ENGINE (No 5MB Quota Limit)
+       ===================================================================== */
+    const DB_NAME = 'DT_F3_SmartBin_DB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'workbook_state';
+    const STATE_ID = 'current_project';
+
+    let dbInstance = null;
+    let appState = {
+      fields: {},
+      images: {}
+    };
+    let currentImageTarget = null;
+    let importMode = 'merge';
+
+    function openWorkbookDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadFromIndexedDB() {
+      try {
+        const db = await openWorkbookDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const getReq = store.get(STATE_ID);
+          getReq.onsuccess = () => {
+            if (getReq.result && getReq.result.data) {
+              appState.fields = getReq.result.data.fields || {};
+              appState.images = getReq.result.data.images || {};
+            }
+            resolve();
+          };
+          getReq.onerror = () => resolve();
+        });
+      } catch (e) {
+        console.warn('IndexedDB load fallback:', e);
+      }
+    }
+
+    async function saveToIndexedDB() {
+      try {
+        const db = dbInstance || await openWorkbookDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const putReq = store.put({ id: STATE_ID, data: appState });
+          putReq.onsuccess = () => resolve();
+          putReq.onerror = (err) => reject(err);
+        });
+        const status = document.getElementById('save-status');
+        const now = new Date();
+        status.textContent = `● 已自動儲存 (${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')})`;
+      } catch (e) {
+        showToast('⚠️ 儲存發生異常，建議點擊「匯出進度檔 (.json)」備份！');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadFromIndexedDB();
+      setupUploadClearButtons();
+      setupPrintMirrors();
+      bindInputs();
+      syncMindMapLive();
+      updateUltrasonicCalc();
+      calcFinances();
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function switchStage(stageNum) {
+      document.querySelectorAll('.stage-panel').forEach((p, idx) => {
+        p.classList.toggle('active', idx + 1 === stageNum);
+      });
+      document.querySelectorAll('.tab-btn').forEach((b, idx) => {
+        b.classList.toggle('active', idx + 1 === stageNum);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Automatically attach a "Clear Image" button to every .upload-box
+    function setupUploadClearButtons() {
+      document.querySelectorAll('.upload-box').forEach(box => {
+        const imgEl = box.querySelector('img[id^="preview_"]');
+        if (!imgEl) return;
+        const imgKey = imgEl.id.replace('preview_', '');
+
+        if (!box.querySelector('.clear-img-btn')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'clear-img-btn no-print';
+          btn.innerHTML = '🗑️ 清除圖片';
+          btn.title = '移除此圖片並重新上傳';
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            clearUploadedImage(imgKey);
+          });
+          box.appendChild(btn);
+        }
+      });
+    }
+
+    function clearUploadedImage(imgKey) {
+      delete appState.images[imgKey];
+      const imgEl = document.getElementById('preview_' + imgKey);
+      if (imgEl) {
+        imgEl.removeAttribute('src');
+        imgEl.parentElement.classList.remove('has-img');
+      }
+      saveToIndexedDB();
+      showToast('🗑️ 已清除圖片，可隨時重新上傳');
+    }
+
+    // Real-time synchronization between Chapter 2 input fields and the Radial Mind Map branches
+    function syncMindMapLive() {
+      const bindMapText = (viewId, fieldKey, fallbackText) => {
+        const el = document.getElementById(viewId);
+        if (!el) return;
+        const val = (appState.fields[fieldKey] || '').trim();
+        if (val !== '') {
+          el.textContent = val;
+          el.classList.remove('mm-twig-empty');
+        } else {
+          el.textContent = fallbackText;
+          el.classList.add('mm-twig-empty');
+        }
+      };
+
+      bindMapText('mm_view_board', 'mm_board', '（請於下方填寫）');
+      bindMapText('mm_view_sensor', 'mm_sensor', '（請於下方填寫）');
+      bindMapText('mm_view_effect', 'mm_effect', '（請於下方填寫）');
+      bindMapText('mm_view_cost', 'mm_cost', '（請於下方填寫）');
+      bindMapText('mm_view_human', 'mm_human', '（請於下方填寫）');
+      bindMapText('mm_view_market', 'mm_market', '（請於下方填寫）');
+      bindMapText('mm_view_safety', 'mm_safety', '（請於下方填寫）');
+      bindMapText('mm_view_custom_desc', 'mm_custom_desc', '（可於下方自由補充）');
+
+      const customTitleEl = document.getElementById('mm_view_custom_title');
+      if (customTitleEl) {
+        const tVal = (appState.fields['mm_custom_title'] || '').trim();
+        customTitleEl.textContent = tVal !== '' ? tVal : '自主延伸思考分支';
+      }
+    }
+
+    function setupPrintMirrors() {
+      document.querySelectorAll('textarea[data-bind]').forEach(ta => {
+        let mirror = ta.nextElementSibling;
+        if (!mirror || !mirror.classList.contains('print-mirror')) {
+          mirror = document.createElement('div');
+          mirror.className = 'print-mirror';
+          ta.insertAdjacentElement('afterend', mirror);
+        }
+        mirror.textContent = ta.value || '（未填寫）';
+      });
+    }
+
+    function syncAllPrintMirrors() {
+      syncMindMapLive();
+      document.querySelectorAll('textarea[data-bind]').forEach(ta => {
+        const mirror = ta.nextElementSibling;
+        if (mirror && mirror.classList.contains('print-mirror')) {
+          mirror.textContent = ta.value.trim() !== '' ? ta.value : '（未填寫）';
+        }
+      });
+      const setMeta = (id, key) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = (appState.fields[key] && appState.fields[key].trim() !== '') ? appState.fields[key] : '未填寫';
+      };
+      setMeta('pm-class', 'class_name');
+      setMeta('pm-group', 'group_no');
+      setMeta('pm-leader', 'leader_name');
+      setMeta('pm-date', 'submit_date');
+    }
+
+    window.addEventListener('beforeprint', syncAllPrintMirrors);
+
+    function bindInputs() {
+      document.querySelectorAll('[data-bind]').forEach(el => {
+        const key = el.getAttribute('data-bind');
+        if (el.type === 'checkbox') {
+          el.checked = !!appState.fields[key];
+          el.addEventListener('change', () => {
+            appState.fields[key] = el.checked;
+            saveToIndexedDB();
+          });
+        } else {
+          el.value = appState.fields[key] || '';
+          el.addEventListener('input', () => {
+            appState.fields[key] = el.value;
+            if (el.tagName === 'TEXTAREA') {
+              const mirror = el.nextElementSibling;
+              if (mirror && mirror.classList.contains('print-mirror')) {
+                mirror.textContent = el.value.trim() !== '' ? el.value : '（未填寫）';
+              }
+            }
+            if (key.startsWith('mm_')) {
+              syncMindMapLive();
+            }
+            saveToIndexedDB();
+          });
+        }
+      });
+
+      syncAllPrintMirrors();
+
+      document.querySelectorAll('.upload-box img[id^="preview_"]').forEach(imgEl => {
+        const imgKey = imgEl.id.replace('preview_', '');
+        if (appState.images[imgKey]) {
+          renderImagePreview(imgKey, appState.images[imgKey]);
+        } else {
+          imgEl.removeAttribute('src');
+          imgEl.parentElement.classList.remove('has-img');
+        }
+      });
+    }
+
+    function triggerImageUpload(imgKey) {
+      currentImageTarget = imgKey;
+      const input = document.getElementById('image-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('image-file-input').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file || !currentImageTarget) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 1000;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > MAX_DIM) {
+            h = Math.round((h * MAX_DIM) / w);
+            w = MAX_DIM;
+          } else if (h > MAX_DIM) {
+            w = Math.round((w * MAX_DIM) / h);
+            h = MAX_DIM;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+
+          appState.images[currentImageTarget] = compressedDataUrl;
+          renderImagePreview(currentImageTarget, compressedDataUrl);
+          saveToIndexedDB();
+          showToast('✅ 圖片已最佳化壓縮並儲存！');
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderImagePreview(imgKey, dataUrl) {
+      const imgEl = document.getElementById('preview_' + imgKey);
+      if (imgEl && dataUrl) {
+        imgEl.src = dataUrl;
+        imgEl.parentElement.classList.add('has-img');
+      }
+    }
+
+    async function captureWokwiDirectly() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert('您的裝置瀏覽器不支援一鍵畫面擷取（例如部分手機/iPad），請直接點擊下方虛線框選取圖片上傳。');
+        return;
+      }
+      try {
+        showToast('📺 請在彈出視窗選擇「此分頁 (Chrome/Edge Tab)」並按分享...');
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'browser' },
+          preferCurrentTab: true
+        });
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        await video.play();
+        await new Promise(r => setTimeout(r, 250));
+
+        const iframe = document.getElementById('wokwi-iframe');
+        const rect = iframe.getBoundingClientRect();
+        const scaleX = video.videoWidth / window.innerWidth;
+        const scaleY = video.videoHeight / window.innerHeight;
+
+        const canvas = document.createElement('canvas');
+        if (rect.width > 100 && rect.height > 100 && rect.top >= 0 && rect.bottom <= window.innerHeight) {
+          canvas.width = Math.round(rect.width * scaleX);
+          canvas.height = Math.round(rect.height * scaleY);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(
+            video,
+            Math.round(rect.left * scaleX),
+            Math.round(rect.top * scaleY),
+            canvas.width,
+            canvas.height,
+            0, 0, canvas.width, canvas.height
+          );
+        } else {
+          canvas.width = Math.min(1300, video.videoWidth);
+          canvas.height = Math.round(video.videoHeight * (canvas.width / video.videoWidth));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        }
+
+        stream.getTracks().forEach(track => track.stop());
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+        appState.images['img_sim_base'] = dataUrl;
+        renderImagePreview('img_sim_base', dataUrl);
+        saveToIndexedDB();
+        showToast('✅ 已成功自動擷取 Wokwi 模擬器畫面並填入報告！');
+      } catch (err) {
+        showToast('⚠️ 已取消畫面擷取');
+      }
+    }
+
+    function exportProgress() {
+      const group = (appState.fields.group_no || 'Group').replace(/\s+/g, '_');
+      const cls = (appState.fields.class_name || 'F3').replace(/\s+/g, '_');
+      const filename = `SmartBin_${cls}_${group}_${new Date().toISOString().slice(0,10)}.json`;
+
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 進度檔已匯出！可上傳至 Teams 或 Google Drive 分享給組長');
+    }
+
+    function triggerImport(mode) {
+      importMode = mode;
+      const input = document.getElementById('json-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('json-file-input').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (!imported.fields && !imported.images) {
+            alert('❌ 無效的進度檔案格式！');
+            return;
+          }
+
+          if (importMode === 'overwrite') {
+            if (!confirm('確定要用此檔案完全覆蓋目前的習作內容嗎？')) return;
+            appState = {
+              fields: imported.fields || {},
+              images: imported.images || {}
+            };
+            showToast('📂 已成功讀取並載入進度檔！');
+          } else {
+            let mergedCount = 0;
+            const incFields = imported.fields || {};
+            Object.keys(incFields).forEach(k => {
+              const incomingVal = incFields[k];
+              const currentVal = appState.fields[k];
+              if (typeof incomingVal === 'boolean') {
+                if (incomingVal && !currentVal) {
+                  appState.fields[k] = true;
+                  mergedCount++;
+                }
+              } else if (incomingVal && incomingVal.trim() !== '') {
+                if (!currentVal || currentVal.trim() === '') {
+                  appState.fields[k] = incomingVal;
+                  mergedCount++;
+                } else if (currentVal.trim() !== incomingVal.trim()) {
+                  appState.fields[k] = currentVal + '\n--- [組員補充] ---\n' + incomingVal;
+                  mergedCount++;
+                }
+              }
+            });
+
+            const incImages = imported.images || {};
+            Object.keys(incImages).forEach(k => {
+              if (incImages[k] && !appState.images[k]) {
+                appState.images[k] = incImages[k];
+                mergedCount++;
+              }
+            });
+
+            showToast(`🧩 智能合併完成！已整合 ${mergedCount} 項組員內容與圖片`);
+          }
+
+          bindInputs();
+          syncMindMapLive();
+          calcFinances();
+          saveToIndexedDB();
+        } catch (err) {
+          alert('❌ 讀取檔案失敗，請確認檔案是否完整。');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function updateUltrasonicCalc() {
+      const time = parseInt(document.getElementById('sim-time-slider').value, 10);
+      const mm = (time * 0.34 / 2).toFixed(1);
+      const cm = (time * 0.034 / 2).toFixed(1);
+      document.getElementById('calc-time').textContent = `${time} µs`;
+      document.getElementById('calc-mm').textContent = `${mm} mm`;
+      document.getElementById('calc-cm').textContent = `${cm} cm`;
+
+      const statusEl = document.getElementById('calc-status');
+      if (parseFloat(mm) < 150) {
+        statusEl.textContent = '開蓋 (90°)';
+        statusEl.style.color = '#16a34a';
+      } else {
+        statusEl.textContent = '關蓋 (0°)';
+        statusEl.style.color = '#64748b';
+      }
+    }
+
+    function calcFinances() {
+      let bTotal = 0;
+      const bRows = document.querySelectorAll('#budget-table tbody tr');
+      bRows.forEach((tr, i) => {
+        const idx = i + 1;
+        const q = parseFloat(appState.fields[`b_qty_${idx}`]) || 0;
+        const p = parseFloat(appState.fields[`b_price_${idx}`]) || 0;
+        const sub = q * p;
+        bTotal += sub;
+        tr.querySelector('.b-row-total').textContent = '$' + sub.toFixed(1);
+      });
+      const bGrand = document.getElementById('budget-grand-total');
+      bGrand.textContent = '$' + bTotal.toFixed(1) + (bTotal > 30 ? ' ⚠️ 超出 $30 上限！' : '');
+      bGrand.style.color = bTotal > 30 ? '#dc2626' : '#16a34a';
+
+      let eTotal = 0;
+      const eRows = document.querySelectorAll('#expense-table tbody tr');
+      eRows.forEach((tr, i) => {
+        const idx = i + 1;
+        const q = parseFloat(appState.fields[`e_qty_${idx}`]) || 0;
+        const p = parseFloat(appState.fields[`e_price_${idx}`]) || 0;
+        const sub = q * p;
+        eTotal += sub;
+        tr.querySelector('.e-row-total').textContent = '$' + sub.toFixed(1);
+      });
+      const eGrand = document.getElementById('expense-grand-total');
+      eGrand.textContent = '$' + eTotal.toFixed(1) + (eTotal > 30 ? ' ⚠️ 超出 $30 上限！' : '');
+      eGrand.style.color = eTotal > 30 ? '#dc2626' : '#1e40af';
+    }
+
+    function copyCode(elId) {
+      const code = document.getElementById(elId).textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast('📋 程式碼已複製！可直接貼上至 Wokwi 模擬器');
+      });
+    }
+
+    function downloadIno(elId, filename) {
+      const code = document.getElementById(elId).textContent;
+      const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`⬇️ 已下載 Arduino 程式檔：${filename}`);
+    }
+
+    function generatePDFReport() {
+      const hasAiCheck = ['ai_none','ai_idea','ai_text','ai_image','ai_code','ai_debug','ai_other'].some(k => appState.fields[k]);
+      if (!hasAiCheck) {
+        if (!confirm('⚠️ 提醒：你們尚未填寫第 10 章的「學術誠信報告」（未完成將扣 10 分）。確定要先預覽匯出嗎？')) {
+          switchStage(10);
+          return;
+        }
+      }
+      showToast('🖨️ 正在準備連貫版 A4 設計報告，請在列印視窗選擇「另存為 PDF」...');
+      setTimeout(() => {
+        window.print();
+      }, 350);
+    }
+
+    function openHelpModal() { document.getElementById('help-modal').classList.add('open'); }
+    function closeHelpModal() { document.getElementById('help-modal').classList.remove('open'); }
+  </script>
+</body>
+</html>
